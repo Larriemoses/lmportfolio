@@ -1,18 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 export function Scene() {
   const host = useRef<HTMLDivElement>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!host.current) return;
     const container = host.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canvas = document.createElement('canvas');
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+        ?? canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+      if (!context) {
+        setUnavailable(true);
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        context: context as WebGLRenderingContext,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setUnavailable(true);
+      return;
+    }
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0, 8.5);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -74,5 +95,5 @@ export function Scene() {
       (knot.material as THREE.Material).dispose(); (wire.material as THREE.Material).dispose(); (dust.material as THREE.Material).dispose(); renderer.domElement.remove();
     };
   }, []);
-  return <div className="scene" ref={host} aria-hidden="true" />;
+  return <div className={unavailable ? 'scene scene-unavailable' : 'scene'} ref={host} aria-hidden="true" />;
 }
