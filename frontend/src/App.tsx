@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Github, Linkedin, Mail, MapPin, Menu, X } from 'lucide-react';
 import { experience, projects, writing } from './data';
-
-const Scene = lazy(() => import('./Scene').then(module => ({ default: module.Scene })));
+import { Scene } from './Scene';
 
 const socials = [
   ['GitHub', 'https://github.com/Larriemoses', Github],
@@ -71,7 +70,7 @@ function App() {
 
       <main id="top">
         <section className="hero">
-          <Suspense fallback={<div className="scene scene-fallback" />}><Scene /></Suspense>
+          <Scene />
           <div className="hero-eyebrow" data-reveal>Product development · Automation · Technical communication</div>
           <div className="hero-copy">
             <h1 data-reveal>I build systems people can <em>use, trust and understand.</em></h1>
