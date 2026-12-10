@@ -31,8 +31,8 @@ export function Scene() {
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.set(0, 0, 8.5);
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0, 10.25);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.setClearColor(0x000000, 0);
@@ -50,6 +50,7 @@ export function Scene() {
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const group = new THREE.Group();
+    group.position.set(0.18, 0, 0);
     scene.add(group);
     const knot = new THREE.Mesh(
       new THREE.TorusKnotGeometry(1.62, 0.095, 260, 18, 2, 5),
@@ -67,10 +68,15 @@ export function Scene() {
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const palette = [new THREE.Color('#d9ff62'), new THREE.Color('#8fa6ff'), new THREE.Color('#ff8b77')];
+    let seed = 48151623;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
     for (let i = 0; i < count; i++) {
-      const radius = 2.7 + Math.random() * 3.5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const radius = 2.7 + random() * 3.5;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = radius * Math.cos(phi);
@@ -87,14 +93,15 @@ export function Scene() {
     const fill = new THREE.PointLight(0x647cff, 13, 12); fill.position.set(-4, -2, 3); scene.add(fill);
 
     let pointerX = 0, pointerY = 0, scroll = 0;
-    const onPointer = (event: PointerEvent) => { pointerX = (event.clientX / innerWidth - 0.5) * 0.7; pointerY = (event.clientY / innerHeight - 0.5) * 0.5; };
+    const onPointer = (event: PointerEvent) => { pointerX = (event.clientX / innerWidth - 0.5) * 0.16; pointerY = (event.clientY / innerHeight - 0.5) * 0.12; };
     const onScroll = () => { scroll = scrollY / Math.max(1, document.body.scrollHeight - innerHeight); };
     const resize = () => { const rect = container.getBoundingClientRect(); renderer.setSize(rect.width, rect.height, false); camera.aspect = rect.width / Math.max(rect.height, 1); camera.updateProjectionMatrix(); };
     addEventListener('pointermove', onPointer, { passive: true }); addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', resize); resize();
     const tick = (time: number) => {
       if (!reduced) {
-        group.rotation.y += 0.0018; group.rotation.x += 0.0007; dust.rotation.y -= 0.00035;
-        group.position.x += (pointerX - group.position.x) * 0.025; group.position.y += (-pointerY - group.position.y) * 0.025;
+        group.rotation.y += 0.00135; group.rotation.x += 0.00045; dust.rotation.y -= 0.00025;
+        group.rotation.y += pointerX * 0.0008;
+        group.rotation.x -= pointerY * 0.0008;
         knot.rotation.z = 0.5 + Math.sin(time * 0.0003) * 0.16 + scroll * 1.3; wire.scale.setScalar(1 + Math.sin(time * 0.0007) * 0.025);
       }
       if (!contextLost) {
