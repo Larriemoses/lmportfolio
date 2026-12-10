@@ -38,6 +38,17 @@ export function Scene() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
+    let frame = 0;
+    let contextLost = false;
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(frame);
+      renderer.domElement.remove();
+      setUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+
     const group = new THREE.Group();
     scene.add(group);
     const knot = new THREE.Mesh(
@@ -75,7 +86,7 @@ export function Scene() {
     const key = new THREE.PointLight(0xcfff56, 18, 12); key.position.set(2, 3, 4); scene.add(key);
     const fill = new THREE.PointLight(0x647cff, 13, 12); fill.position.set(-4, -2, 3); scene.add(fill);
 
-    let pointerX = 0, pointerY = 0, scroll = 0, frame = 0;
+    let pointerX = 0, pointerY = 0, scroll = 0;
     const onPointer = (event: PointerEvent) => { pointerX = (event.clientX / innerWidth - 0.5) * 0.7; pointerY = (event.clientY / innerHeight - 0.5) * 0.5; };
     const onScroll = () => { scroll = scrollY / Math.max(1, document.body.scrollHeight - innerHeight); };
     const resize = () => { const rect = container.getBoundingClientRect(); renderer.setSize(rect.width, rect.height, false); camera.aspect = rect.width / Math.max(rect.height, 1); camera.updateProjectionMatrix(); };
@@ -86,11 +97,15 @@ export function Scene() {
         group.position.x += (pointerX - group.position.x) * 0.025; group.position.y += (-pointerY - group.position.y) * 0.025;
         knot.rotation.z = 0.5 + Math.sin(time * 0.0003) * 0.16 + scroll * 1.3; wire.scale.setScalar(1 + Math.sin(time * 0.0007) * 0.025);
       }
-      renderer.render(scene, camera); frame = requestAnimationFrame(tick);
+      if (!contextLost) {
+        renderer.render(scene, camera);
+        frame = requestAnimationFrame(tick);
+      }
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame); removeEventListener('pointermove', onPointer); removeEventListener('scroll', onScroll); removeEventListener('resize', resize);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.dispose(); knot.geometry.dispose(); wire.geometry.dispose(); dustGeometry.dispose();
       (knot.material as THREE.Material).dispose(); (wire.material as THREE.Material).dispose(); (dust.material as THREE.Material).dispose(); renderer.domElement.remove();
     };

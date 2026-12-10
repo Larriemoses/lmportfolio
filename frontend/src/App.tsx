@@ -13,6 +13,8 @@ const socials = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState(0);
+  const [activeSection, setActiveSection] = useState('top');
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
@@ -23,19 +25,48 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const sectionObserver = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+      if (visible?.target.id) setActiveSection(visible.target.id);
+    }, { rootMargin: '-24% 0px -58%', threshold: [0, 0.2, 0.6] });
+    ['top', 'work', 'about', 'writing', 'contact'].forEach(id => {
+      const section = document.getElementById(id);
+      if (section) sectionObserver.observe(section);
+    });
+    const updateProgress = () => {
+      const available = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(available > 0 ? Math.min(1, window.scrollY / available) : 0);
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    return () => {
+      sectionObserver.disconnect();
+      window.removeEventListener('scroll', updateProgress);
+    };
+  }, []);
+
   return (
     <>
       <div className="grain" />
       <header className="nav">
-        <a href="#top" className="monogram" aria-label="Olarewaju Adebulu, home">OA</a>
+        <a href="#top" className={activeSection === 'top' ? 'monogram active' : 'monogram'} aria-label="Olarewaju Adebulu, home">OA</a>
         <nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">
-          <a href="#work" onClick={() => setMenuOpen(false)}>Work</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a href="#writing" onClick={() => setMenuOpen(false)}>Writing</a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          {['work', 'about', 'writing', 'contact'].map(section => (
+            <a
+              key={section}
+              href={`#${section}`}
+              className={activeSection === section ? 'active' : undefined}
+              aria-current={activeSection === section ? 'location' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >{section[0].toUpperCase() + section.slice(1)}</a>
+          ))}
         </nav>
         <div className="nav-status"><span /> Lagos · open to remote</div>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+        <span className="nav-progress" style={{ transform: `scaleX(${scrollProgress})` }} />
       </header>
 
       <main id="top">
