@@ -1,8 +1,8 @@
-const stars = [
-  [86, 126, '#d9ff62'], [168, 88, '#8fa6ff'], [284, 142, '#ff8b77'], [406, 92, '#d9ff62'],
-  [548, 148, '#8fa6ff'], [652, 106, '#ff8b77'], [112, 310, '#8fa6ff'], [222, 258, '#d9ff62'],
-  [342, 334, '#ff8b77'], [612, 286, '#d9ff62'], [694, 382, '#8fa6ff'], [94, 526, '#ff8b77'],
-  [236, 604, '#8fa6ff'], [424, 552, '#d9ff62'], [588, 626, '#ff8b77'], [704, 546, '#d9ff62'],
+const nodes = [
+  { x: 226, y: 242, color: '#d9ff62', delay: '0s' },
+  { x: 525, y: 215, color: '#8fa6ff', delay: '-1.4s' },
+  { x: 570, y: 486, color: '#ff8b77', delay: '-2.8s' },
+  { x: 252, y: 540, color: '#d9ff62', delay: '-4.2s' },
 ] as const;
 
 export function Scene() {
@@ -10,21 +10,71 @@ export function Scene() {
     <div className="scene scene-svg" aria-hidden="true">
       <svg viewBox="0 0 760 760" role="presentation">
         <defs>
-          <radialGradient id="sceneGlow" cx="50%" cy="48%" r="55%"><stop offset="0" stopColor="#8fa6ff" stopOpacity=".2" /><stop offset=".55" stopColor="#d9ff62" stopOpacity=".06" /><stop offset="1" stopColor="#08090b" stopOpacity="0" /></radialGradient>
-          <linearGradient id="limeStroke" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f2ffad" /><stop offset=".42" stopColor="#d9ff62" /><stop offset="1" stopColor="#596c19" /></linearGradient>
-          <linearGradient id="blueStroke" x1="1" y1="0" x2="0" y2="1"><stop stopColor="#b8c4ff" stopOpacity=".7" /><stop offset="1" stopColor="#5366bc" stopOpacity=".14" /></linearGradient>
-          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <radialGradient id="ambientGlow" cx="52%" cy="48%" r="52%">
+            <stop offset="0" stopColor="#8fa6ff" stopOpacity=".2" />
+            <stop offset=".5" stopColor="#d9ff62" stopOpacity=".075" />
+            <stop offset="1" stopColor="#08090b" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="glassFace" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#242932" stopOpacity=".92" />
+            <stop offset=".52" stopColor="#101319" stopOpacity=".78" />
+            <stop offset="1" stopColor="#303621" stopOpacity=".46" />
+          </linearGradient>
+          <linearGradient id="glassEdge" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#eef5ff" stopOpacity=".5" />
+            <stop offset=".42" stopColor="#8fa6ff" stopOpacity=".2" />
+            <stop offset="1" stopColor="#d9ff62" stopOpacity=".56" />
+          </linearGradient>
+          <linearGradient id="signalLine" x1="0" y1="0" x2="1" y2="0">
+            <stop stopColor="#d9ff62" stopOpacity="0" />
+            <stop offset=".5" stopColor="#d9ff62" />
+            <stop offset="1" stopColor="#8fa6ff" stopOpacity="0" />
+          </linearGradient>
+          <filter id="panelShadow" x="-45%" y="-45%" width="190%" height="190%">
+            <feDropShadow dx="0" dy="28" stdDeviation="26" floodColor="#000" floodOpacity=".52" />
+          </filter>
+          <filter id="nodeGlow" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="7" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
         </defs>
-        <circle cx="380" cy="380" r="340" fill="url(#sceneGlow)" />
-        <g className="scene-stars">{stars.map(([cx, cy, fill], index) => <circle key={index} cx={cx} cy={cy} r={index % 3 === 0 ? 2.2 : 1.35} fill={fill} opacity=".65" />)}</g>
-        <g className="scene-cage" fill="none" stroke="url(#blueStroke)" strokeWidth="1.2">
-          <ellipse cx="380" cy="380" rx="286" ry="196" /><ellipse cx="380" cy="380" rx="286" ry="102" transform="rotate(58 380 380)" /><ellipse cx="380" cy="380" rx="286" ry="118" transform="rotate(-42 380 380)" /><circle cx="380" cy="380" r="240" opacity=".42" />
+
+        <circle cx="390" cy="380" r="350" fill="url(#ambientGlow)" />
+
+        <g className="scene-orbits" fill="none">
+          <ellipse cx="390" cy="380" rx="290" ry="188" stroke="#8fa6ff" strokeOpacity=".17" />
+          <ellipse cx="390" cy="380" rx="290" ry="188" stroke="#d9ff62" strokeOpacity=".2" transform="rotate(62 390 380)" />
+          <ellipse cx="390" cy="380" rx="250" ry="116" stroke="#fff" strokeOpacity=".08" transform="rotate(-34 390 380)" />
         </g>
-        <g className="scene-knot" fill="none" stroke="url(#limeStroke)" strokeLinecap="round" filter="url(#softGlow)">
-          <path d="M168 422C154 268 287 170 405 233c95 51 76 177-26 193-122 18-185-104-112-193 78-96 272-38 302 101 29 134-92 246-223 211-103-27-136-126-62-192 83-74 237-20 267 93" strokeWidth="24" />
-          <path d="M216 534c117 46 251-16 275-125 22-101-71-166-154-119-84 47-61 161 36 177 112 19 189-75 151-168" strokeWidth="10" opacity=".58" />
+
+        <g className="scene-platform" filter="url(#panelShadow)">
+          <rect x="204" y="221" width="372" height="318" rx="48" fill="#0a0c10" opacity=".44" transform="rotate(-8 390 380) translate(0 28)" />
+          <rect x="204" y="221" width="372" height="318" rx="48" fill="url(#glassFace)" stroke="url(#glassEdge)" strokeWidth="1.4" transform="rotate(-8 390 380)" />
+          <path d="M260 333c56-63 102-76 151-29 49 47 88 42 133-14" fill="none" stroke="url(#signalLine)" strokeWidth="2.2" strokeDasharray="8 10" className="scene-signal" />
+          <path d="M255 443c54-29 98-25 137 13 51 49 96 48 142-1" fill="none" stroke="#8fa6ff" strokeOpacity=".28" strokeWidth="1.4" />
+          <circle cx="311" cy="358" r="58" fill="#d9ff62" fillOpacity=".055" stroke="#d9ff62" strokeOpacity=".44" />
+          <circle cx="311" cy="358" r="31" fill="#d9ff62" fillOpacity=".13" />
+          <path d="M296 358l10 10 22-26" fill="none" stroke="#eaff9f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="391" y="325" width="116" height="14" rx="7" fill="#f2f3ef" fillOpacity=".72" />
+          <rect x="391" y="354" width="86" height="8" rx="4" fill="#8fa6ff" fillOpacity=".42" />
+          <rect x="391" y="376" width="132" height="8" rx="4" fill="#f2f3ef" fillOpacity=".13" />
+          <g transform="translate(264 444)">
+            <rect width="252" height="42" rx="14" fill="#07090c" fillOpacity=".62" stroke="#fff" strokeOpacity=".08" />
+            <circle cx="25" cy="21" r="5" fill="#d9ff62" />
+            <rect x="44" y="16" width="104" height="10" rx="5" fill="#fff" fillOpacity=".2" />
+            <rect x="180" y="14" width="50" height="14" rx="7" fill="#d9ff62" fillOpacity=".16" />
+          </g>
         </g>
-        <circle className="scene-core" cx="380" cy="380" r="31" fill="#d9ff62" opacity=".18" />
+
+        <g className="scene-nodes">
+          {nodes.map(node => (
+            <g key={`${node.x}-${node.y}`} transform={`translate(${node.x} ${node.y})`} style={{ animationDelay: node.delay }}>
+              <circle r="22" fill={node.color} opacity=".08" />
+              <circle r="7" fill="#0b0d11" stroke={node.color} strokeWidth="2" />
+              <circle r="3" fill={node.color} filter="url(#nodeGlow)" />
+            </g>
+          ))}
+        </g>
       </svg>
     </div>
   );
